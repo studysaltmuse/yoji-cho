@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f1e3">
+<meta name="description" content="四字熟語36語の穴埋めと意味当て。間違えた語は優先出題、集めた語は帖に残る。">
+<title>四字熟語帖 — Yoji-chō</title>
+<style>
+:root{
+  --paper:#f7f1e3;--paper2:#efe5cf;--surface:#fffaf0;--ink:#26221c;--muted:#6b6252;
+  --shu:#b33a2b;--ai:#2f4b6e;--kin:#a97c2f;--line:#d8c9a8;--ok:#2e6b3e;
+  --radius:14px;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#1d1a15;--paper2:#262119;--surface:#2a251c;--ink:#f0e7d3;--muted:#b3a88f;
+  --shu:#e0705c;--ai:#8fb0d4;--kin:#d3a856;--line:#4a4030;--ok:#7fc48f;color-scheme:dark}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(to bottom,transparent 0 31px,color-mix(in srgb,var(--line) 45%,transparent) 31px 32px)}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 96px;position:relative}
+header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:clamp(30px,6vw,44px);
+  margin:0;letter-spacing:.08em}
+h1 .seal{display:inline-grid;place-items:center;width:44px;height:44px;margin-left:10px;vertical-align:middle;
+  background:var(--shu);color:#fff8ec;font-size:22px;border-radius:6px;transform:rotate(-3deg)}
+.lede{color:var(--muted);margin:6px 0 0;max-width:34em}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:12px;color:var(--muted)}
+.rank{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+.rank .bar{height:8px;background:var(--paper2);border-radius:99px;overflow:hidden;margin-top:8px}
+.rank .bar i{display:block;height:100%;background:var(--kin);transition:width .3s ease}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 12px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.mode{min-height:48px;padding:10px 18px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+.mode[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mode:disabled{opacity:.45;cursor:not-allowed}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 18px;position:relative}
+.qmeta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.boxes{display:flex;gap:10px;justify-content:center;margin:22px 0 8px;flex-wrap:wrap}
+.box{width:clamp(62px,17vw,92px);height:clamp(62px,17vw,92px);display:grid;place-items:center;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:clamp(38px,10vw,58px);
+  border:2px solid var(--ink);border-radius:4px;background:
+  linear-gradient(to right,transparent calc(50% - .5px),color-mix(in srgb,var(--shu) 35%,transparent) calc(50% - .5px),color-mix(in srgb,var(--shu) 35%,transparent) calc(50% + .5px),transparent calc(50% + .5px)),
+  linear-gradient(to bottom,transparent calc(50% - .5px),color-mix(in srgb,var(--shu) 35%,transparent) calc(50% - .5px),color-mix(in srgb,var(--shu) 35%,transparent) calc(50% + .5px),transparent calc(50% + .5px))}
+.box.blank{color:var(--shu);border-style:dashed}
+.box.filled{color:var(--ok)}
+.meaning{text-align:center;font-size:18px;margin:14px auto 4px;max-width:30em}
+.reading{text-align:center;color:var(--muted);margin:0}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+.choice{min-height:56px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:26px;letter-spacing:.06em}
+.choice:hover:not(:disabled){border-color:var(--kin)}
+.choice.right{background:color-mix(in srgb,var(--ok) 18%,var(--paper));border-color:var(--ok)}
+.choice.wrong{background:color-mix(in srgb,var(--shu) 16%,var(--paper));border-color:var(--shu)}
+.choice:disabled{cursor:default}
+.choice small{font-family:inherit;font-size:12px;color:var(--muted);margin-right:8px}
+.feedback{min-height:3.2em;margin-top:16px;text-align:center}
+.feedback .verdict{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px}
+.next{display:block;margin:8px auto 0;min-height:52px;padding:12px 34px;border:0;border-radius:99px;
+  background:var(--shu);color:#fff8ec;font-size:17px}
+.next[hidden]{display:none}
+h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.06em;margin:34px 0 6px}
+.sub{color:var(--muted);margin:0 0 14px}
+.collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.entry{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.entry .word{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:24px;letter-spacing:.1em}
+.entry .rd{color:var(--muted);font-size:13px;margin-left:8px}
+.entry p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.entry.locked{opacity:.55}
+.entry .tag{float:right;font-size:12px;color:var(--shu);border:1px solid currentColor;border-radius:99px;padding:1px 8px}
+footer{margin-top:40px;color:var(--muted);font-size:14px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.reset{min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:transparent}
+@media (max-width:520px){.choices{grid-template-columns:1fr}.choice{font-size:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>四字熟語帖<span class="seal" aria-hidden="true">熟</span></h1>
+    <p class="lede">四つの漢字に、一つの景色。穴埋めと意味当てで36語を集める帖です。間違えた語は優先して出題され、正解すると帖に残ります。</p>
+  </div>
+  <div class="stats" aria-label="記録">
+    <div class="stat"><b id="stCorrect">0</b><span>正解</span></div>
+    <div class="stat"><b id="stCollected">0/36</b><span>集めた語</span></div>
+    <div class="stat"><b id="stStreak">0</b><span>最高連続</span></div>
+  </div>
+</header>
+
+<section class="rank" aria-label="位">
+  <div>位：<strong id="rankName">見習い</strong>　<span id="rankNext" style="color:var(--muted)"></span></div>
+  <div class="bar" aria-hidden="true"><i id="rankBar" style="width:0%"></i></div>
+  <div id="unlockNote" style="color:var(--muted);font-size:14px;margin-top:6px"></div>
+</section>
+
+<div class="modes" role="group" aria-label="稽古の種類">
+  <button class="mode" id="modeAna" aria-pressed="true">穴埋め（10問）</button>
+  <button class="mode" id="modeImi" aria-pressed="false">意味当て（10問）</button>
+  <button class="mode" id="modeDaily" aria-pressed="false">今日の一語</button>
+</div>
+
+<section class="stage" aria-label="出題">
+  <div class="qmeta"><span id="qPos">第1問 / 10</span><span id="qStreak">連続 0</span></div>
+  <div class="boxes" id="boxes" aria-label="四字熟語"></div>
+  <p class="meaning" id="meaning"></p>
+  <p class="reading" id="reading"></p>
+  <div class="choices" id="choices"></div>
+  <div class="feedback" aria-live="polite">
+    <div class="verdict" id="verdict"></div>
+    <div id="explain"></div>
+  </div>
+  <button class="next" id="nextBtn" hidden>次へ</button>
+</section>
+
+<h2>集めた帖</h2>
+<p class="sub" id="colNote"></p>
+<div class="collection" id="collection"></div>
+
+<footer>
+  <span>記録はこの端末に保存されます。数字キー1〜4でも答えられます。</span>
+  <button class="reset" id="resetBtn">記録を消す</button>
+</footer>
+</div>
+
+<script>
+"use strict";
+// [語, 読み, 意味, 段]
+const WORDS=[
+["一期一会","いちごいちえ","一生に一度の出会いを大切にすること",1],
+["温故知新","おんこちしん","古いことを学んで新しい知識や見解を得ること",1],
+["七転八起","しちてんはっき","何度失敗してもくじけず立ち上がること",1],
+["十人十色","じゅうにんといろ","考えや好みは人それぞれ違うこと",1],
+["一石二鳥","いっせきにちょう","一つのことで二つの利益を得ること",1],
+["試行錯誤","しこうさくご","試しては失敗し、工夫を重ねて進むこと",1],
+["日進月歩","にっしんげっぽ","日に日に進歩していくこと",1],
+["明鏡止水","めいきょうしすい","心に雑念がなく澄み切っていること",1],
+["自業自得","じごうじとく","自分の行いの結果を自分で受けること",1],
+["千載一遇","せんざいいちぐう","めったにない好機",1],
+["大器晩成","たいきばんせい","大人物は遅れて大成すること",1],
+["以心伝心","いしんでんしん","言葉なしに心が通じ合うこと",1],
+["画竜点睛","がりょうてんせい","仕上げの大事な一筆を加えること",2],
+["臨機応変","りんきおうへん","その場の状況に応じて適切に対応すること",2],
+["起死回生","きしかいせい","絶望的な状況から一気に立て直すこと",2],
+["五里霧中","ごりむちゅう","手がかりがなく、どうすればよいか分からないこと",2],
+["順風満帆","じゅんぷうまんぱん","物事が順調に進むこと",2],
+["馬耳東風","ばじとうふう","人の意見を聞き流して気に留めないこと",2],
+["本末転倒","ほんまつてんとう","大事なことと些細なことを取り違えること",2],
+["無我夢中","むがむちゅう","我を忘れて熱中すること",2],
+["竜頭蛇尾","りゅうとうだび","初めは勢いがよいが終わりが振るわないこと",2],
+["一朝一夕","いっちょういっせき","わずかな期間。多くは否定と共に使う",2],
+["意気投合","いきとうごう","気持ちや考えがぴったり合うこと",2],
+["急転直下","きゅうてんちょっか","事態が急に展開して結末へ向かうこと",2],
+["臥薪嘗胆","がしんしょうたん","目的のために苦労を重ねて耐えること",3],
+["危機一髪","ききいっぱつ","非常に危険な瀬戸際",3],
+["虚心坦懐","きょしんたんかい","心にわだかまりがなく素直なこと",3],
+["捲土重来","けんどちょうらい","一度敗れた者が勢いを盛り返すこと",3],
+["切磋琢磨","せっさたくま","互いに励まし合って学問や技を磨くこと",3],
+["絶体絶命","ぜったいぜつめい","逃れようのない追い詰められた状態",3],
+["電光石火","でんこうせっか","非常に素早いこと",3],
+["同床異夢","どうしょういむ","同じ立場でも考えや目的が違うこと",3],
+["晴耕雨読","せいこううどく","晴れた日は耕し雨の日は読書する悠々とした暮らし",3],
+["天衣無縫","てんいむほう","自然で飾り気がなく完璧なこと",3],
+["不撓不屈","ふとうふくつ","どんな困難にも屈しないこと",3],
+["森羅万象","しんらばんしょう","宇宙に存在するあらゆるもの",3]
+];
+const RANKS=[[0,"見習い"],[10,"書生"],[25,"文人"],[50,"学士"],[90,"博士"],[150,"四字熟語帖の主"]];
+const KEY="yoji-cho-v1";
+const $=id=>document.getElementById(id);
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+function sanitize(raw){
+  const s={correct:0,total:0,bestStreak:0,seen:{},daily:{date:"",ok:false}};
+  if(!raw||typeof raw!=="object")return s;
+  s.correct=clamp(Math.floor(+raw.correct)||0,0,100000);
+  s.total=clamp(Math.floor(+raw.total)||0,0,100000);
+  s.bestStreak=clamp(Math.floor(+raw.bestStreak)||0,0,10000);
+  if(raw.seen&&typeof raw.seen==="object"){
+    for(const w of WORDS){
+      const v=raw.seen[w[0]];
+      if(v&&typeof v==="object")s.seen[w[0]]={c:clamp(Math.floor(+v.c)||0,0,10000),m:clamp(Math.floor(+v.m)||0,0,10000)};
+    }
+  }
+  if(raw.daily&&typeof raw.daily==="object"&&/^\d{4}-\d{2}-\d{2}$/.test(raw.daily.date||""))
+    s.daily={date:raw.daily.date,ok:raw.daily.ok===true};
+  return s;
+}
+let state;
+try{state=sanitize(JSON.parse(localStorage.getItem(KEY)||"null"));}catch(e){state=sanitize(null);}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){$("explain").textContent="保存に失敗しました。端末の空き容量を確認してください。";}
+}
+const unlockedTier=()=>state.correct>=35?3:state.correct>=15?2:1;
+const pool=()=>WORDS.filter(w=>w[3]<=unlockedTier());
+const collected=()=>WORDS.filter(w=>state.seen[w[0]]&&state.seen[w[0]].c>0).length;
+function rankOf(){
+  let cur=RANKS[0],next=null;
+  for(const r of RANKS){if(state.correct>=r[0])cur=r;else{next=r;break;}}
+  return{cur,next};
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function weightedPick(cands,exclude){
+  let total=0;const ws=cands.map(w=>{
+    if(exclude.has(w[0]))return 0;
+    const seen=state.seen[w[0]];
+    const weight=1+(seen?Math.min(4,seen.m*2-seen.c):0);
+    total+=Math.max(.3,weight);return Math.max(.3,weight);
+  });
+  let r=Math.random()*total;
+  for(let i=0;i<cands.length;i++){r-=ws[i];if(r<=0&&ws[i]>0)return cands[i];}
+  return cands.find(w=>!exclude.has(w[0]))||cands[0];
+}
+
+let mode="ana",session=null;
+function startSession(m){
+  mode=m;
+  for(const [id,mm] of [["modeAna","ana"],["modeImi","imi"],["modeDaily","daily"]])
+    $(id).setAttribute("aria-pressed",String(mm===m));
+  if(m==="daily"){
+    const today=new Date();const ds=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+    let h=0;for(const ch of ds)h=(h*31+ch.charCodeAt(0))>>>0;
+    const word=pool()[h%pool().length];
+    session={queue:[word],pos:0,streak:0,score:0,dailyDate:ds};
+  }else{
+    const used=new Set(),queue=[];
+    for(let i=0;i<10;i++){const w=weightedPick(pool(),used);used.add(w[0]);queue.push(w);}
+    session={queue,pos:0,streak:0,score:0};
+  }
+  showQuestion();
+}
+function showQuestion(){
+  const w=session.queue[session.pos];
+  $("qPos").textContent=mode==="daily"?"今日の一語":`第${session.pos+1}問 / ${session.queue.length}`;
+  $("qStreak").textContent="連続 "+session.streak;
+  $("verdict").textContent="";$("explain").textContent="";$("nextBtn").hidden=true;
+  const boxes=$("boxes");boxes.innerHTML="";
+  let answer,choices;
+  if(mode==="imi"){
+    $("meaning").textContent="「"+w[2]+"」";
+    $("reading").textContent="この意味の四字熟語は？";
+    for(let i=0;i<4;i++){const d=document.createElement("div");d.className="box blank";d.textContent="？";boxes.appendChild(d);}
+    answer=w[0];
+    const others=shuffle(WORDS.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[0]);
+    choices=shuffle([answer,...others]);
+  }else{
+    const blankAt=Math.floor(Math.random()*4);
+    session.blankAt=blankAt;
+    [...w[0]].forEach((ch,i)=>{
+      const d=document.createElement("div");
+      d.className="box"+(i===blankAt?" blank":"");
+      d.textContent=i===blankAt?"？":ch;
+      boxes.appendChild(d);
+    });
+    $("meaning").textContent=w[2];
+    $("reading").textContent="読み："+w[1].replace(/./g,"・");
+    answer=w[0][blankAt];
+    const cand=[...new Set(WORDS.filter(x=>x[0]!==w[0]).map(x=>x[0][blankAt]))].filter(c=>c!==answer);
+    choices=shuffle([answer,...shuffle(cand).slice(0,3)]);
+  }
+  session.answer=answer;session.answered=false;
+  const box=$("choices");box.innerHTML="";
+  choices.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="choice";b.type="button";
+    b.innerHTML="<small>"+(i+1)+"</small>"+c;
+    b.setAttribute("aria-label","選択肢"+(i+1)+" "+c);
+    b.addEventListener("click",()=>answerQuestion(b,c));
+    box.appendChild(b);
+  });
+}
+function answerQuestion(btn,choice){
+  if(session.answered)return;
+  session.answered=true;
+  const w=session.queue[session.pos];
+  const ok=choice===session.answer;
+  state.total++;
+  if(!state.seen[w[0]])state.seen[w[0]]={c:0,m:0};
+  if(ok){
+    state.correct++;session.score++;session.streak++;
+    state.seen[w[0]].c++;
+    state.bestStreak=Math.max(state.bestStreak,session.streak);
+  }else{
+    session.streak=0;state.seen[w[0]].m++;
+  }
+  if(mode==="daily")state.daily={date:session.dailyDate,ok};
+  save();
+  [...$("choices").children].forEach(b=>{
+    b.disabled=true;
+    const label=b.textContent.slice(1);
+    if(label===session.answer)b.classList.add("right");
+    else if(b===btn)b.classList.add("wrong");
+  });
+  if(mode!=="imi"){
+    const cell=$("boxes").children[session.blankAt];
+    cell.textContent=session.answer;cell.classList.remove("blank");cell.classList.add("filled");
+  }else{
+    [...w[0]].forEach((ch,i)=>{const cell=$("boxes").children[i];cell.textContent=ch;cell.classList.remove("blank");cell.classList.add("filled");});
+  }
+  $("reading").textContent="読み："+w[1];
+  $("meaning").textContent=w[2];
+  $("verdict").textContent=ok?"正解 — 帖に記しました":"惜しい — 正しくは「"+w[0]+"」";
+  $("explain").textContent=ok?"":"間違えた語は次の稽古で優先して出題されます。";
+  $("qStreak").textContent="連続 "+session.streak;
+  const last=session.pos>=session.queue.length-1;
+  $("nextBtn").textContent=last?(mode==="daily"?"今日の一語を終える":"結果を見る"):"次へ";
+  $("nextBtn").hidden=false;$("nextBtn").focus();
+  renderMeta();renderCollection();
+}
+$("nextBtn").addEventListener("click",()=>{
+  if(session.pos<session.queue.length-1){session.pos++;showQuestion();return;}
+  $("boxes").innerHTML="";$("choices").innerHTML="";
+  $("meaning").textContent=mode==="daily"
+    ?(state.daily.ok?"今日の一語、正解でした。明日また新しい一語が開きます。":"今日の一語は帖に残りました。明日また挑戦を。")
+    :`10問中 ${session.score} 問正解。集めた語は ${collected()} / 36 です。`;
+  $("reading").textContent="";$("verdict").textContent="稽古おわり";$("explain").textContent="";
+  $("qPos").textContent="完了";
+  $("nextBtn").textContent="もう一度稽古する";$("nextBtn").hidden=false;
+  session.pos=session.queue.length; // 次の押下で再開
+  $("nextBtn").onclick=()=>{$("nextBtn").onclick=null;startSession(mode);};
+});
+function renderMeta(){
+  $("stCorrect").textContent=state.correct;
+  $("stCollected").textContent=collected()+"/36";
+  $("stStreak").textContent=state.bestStreak;
+  const {cur,next}=rankOf();
+  $("rankName").textContent=cur[1];
+  $("rankNext").textContent=next?`次の位「${next[1]}」まで正解あと${next[0]-state.correct}`:"最高位に到達";
+  $("rankBar").style.width=next?clamp((state.correct-cur[0])/(next[0]-cur[0])*100,0,100)+"%":"100%";
+  const t=unlockedTier();
+  $("unlockNote").textContent=t===1?`いまは初段12語。正解15で中段12語、35で上段12語が開きます。`
+    :t===2?`中段まで開いています（24語）。正解35で上段12語が開きます。`:"全36語が開いています。";
+  $("modeImi").disabled=state.correct<10;
+  $("modeImi").textContent=state.correct<10?"意味当て（正解10で解放）":"意味当て（10問）";
+}
+function renderCollection(){
+  const t=unlockedTier();
+  $("colNote").textContent=`正解した語がここに残ります。復習中の印は、間違いが正解を上回っている語です。`;
+  const box=$("collection");box.innerHTML="";
+  for(const w of WORDS){
+    const seen=state.seen[w[0]];
+    const got=seen&&seen.c>0;
+    const div=document.createElement("div");
+    div.className="entry"+(w[3]>t?" locked":"");
+    const review=seen&&seen.m>seen.c;
+    div.innerHTML=got
+      ?`<span class="word">${w[0]}</span><span class="rd">${w[1]}</span>${review?'<span class="tag">復習中</span>':""}<p>${w[2]}</p><p>正解 ${seen.c} / 間違い ${seen.m}</p>`
+      :`<span class="word">${w[3]>t?"未解放":"？？？？"}</span><p>${w[3]>t?(w[3]===2?"正解15で開きます":"正解35で開きます"):"稽古で正解すると記されます"}</p>`;
+    box.appendChild(div);
+  }
+}
+$("modeAna").addEventListener("click",()=>startSession("ana"));
+$("modeImi").addEventListener("click",()=>{if(state.correct>=10)startSession("imi");});
+$("modeDaily").addEventListener("click",()=>startSession("daily"));
+document.addEventListener("keydown",e=>{
+  if(!session||session.answered)return;
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=4&&$("choices").children[n-1])$("choices").children[n-1].click();
+});
+let resetArmed=false,resetTimer=null;
+$("resetBtn").addEventListener("click",()=>{
+  if(!resetArmed){
+    resetArmed=true;$("resetBtn").textContent="本当に消す（もう一度押す）";
+    resetTimer=setTimeout(()=>{resetArmed=false;$("resetBtn").textContent="記録を消す";},4000);
+    return;
+  }
+  clearTimeout(resetTimer);resetArmed=false;$("resetBtn").textContent="記録を消す";
+  state=sanitize(null);save();renderMeta();renderCollection();startSession("ana");
+});
+renderMeta();renderCollection();startSession("ana");
+</script>
+<script src="https://studysaltmuse.github.io/rating.js" defer></script>
+</body>
+</html>
